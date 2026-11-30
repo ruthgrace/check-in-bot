@@ -28,6 +28,10 @@ sudo systemctl start check-in-bot
 sudo systemctl status check-in-bot
 sudo systemctl restart check-in-bot
 
+# After editing check-in-bot.service, copy to systemd and reload
+sudo cp /var/www/check-in-bot/check-in-bot.service /etc/systemd/system/check-in-bot.service
+sudo systemctl daemon-reload
+
 # Cron timer (runs daily at 15:00 UTC)
 sudo systemctl start check-in-bot-cron.timer
 sudo systemctl status check-in-bot-cron.timer
@@ -58,6 +62,7 @@ journalctl -u check-in-bot-cron.service -f
 - **tokens.py**: Contains API keys (bot_token, bot_signing_secret, open_ai_key)
 - **nginx/check-in-bot**: Production nginx config with SSL
 - **check-in-bot.service**: systemd service configuration
+- **certbot-renewal.conf**: Let's Encrypt renewal config (symlinked from /etc/letsencrypt/renewal/)
 - **check-in-bot-cron.timer**: Daily scheduler configuration
 
 ### Data Storage
@@ -72,4 +77,7 @@ journalctl -u check-in-bot-cron.service -f
 
 ## Notes
 - Enterprise Slack installations are not supported (see cron.py comment)
-- SSL certificates are managed by Let's Encrypt and auto-renew
+- SSL certificates are managed by Let's Encrypt and auto-renew via certbot-renew.timer
+- certbot-renewal.conf is symlinked to /etc/letsencrypt/renewal/www.check-in-bot.ruthgracewong.com.conf
+- check-in-bot.service must be copied (not symlinked) to /etc/systemd/system/ since systemd won't follow symlinks outside /etc
+- SSL cert validity is checked on startup in wsgi.py and logged as a warning if expiring within 7 days
